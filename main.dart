@@ -1,53 +1,71 @@
 import 'dart:io';
+import 'dart:math';
 
 void main() {
-  List<int> numbers = [];
-  int sum = 0;
-  int? maxNum;
-  int? minNum;
-  int evenCount = 0;
-  int oddCount = 0;
+  int choice = 0;
+  int line = 1;
 
-  print("Enter numbers (0 to stop):");
+  while (choice != 6) {
+    
+    print("${line++} === Calculator Menu ===");
+    print("${line++} 1. Addition 2. Subtraction");
+    print("${line++} 3. Multiplication 4. Division");
+    print("${line++} 5. Power 6. Exit");
 
-  while (true) {
-    int? input = int.tryParse(stdin.readLineSync()!);
+    stdout.write("${line++} Choose option : ");
+    choice = int.tryParse(stdin.readLineSync() ?? '') ?? -1;
 
-    if (input == null) {
-      print("Invalid input, try again.");
-      continue;
-    }
+    if (choice >= 1 && choice <= 5) {
+      stdout.write("${line++} Enter two numbers : ");
+      List<String> inputs = (stdin.readLineSync() ?? "").split(" ");
+      if (inputs.length < 2) {
+        print("Invalid input. Please enter two numbers.");
+        continue;
+      }
+      double a = double.tryParse(inputs[0]) ?? 0;
+      double b = double.tryParse(inputs[1]) ?? 0;
 
-    if (input == 0) break;
+      double result;
+      String expression;
 
-    numbers.add(input);
-    sum += input;
+      switch (choice) {
+        case 1:
+          result = a + b;
+          expression = "$a + $b = $result";
+          break;
+        case 2:
+          result = a - b;
+          expression = "$a - $b = $result";
+          break;
+        case 3:
+          result = a * b;
+          expression = "$a * $b = $result";
+          break;
+        case 4:
+          if (b == 0) {
+            expression = "Error: Division by zero!";
+          } else {
+            result = a / b;
+            expression = "$a / $b = $result";
+          }
+          break;
+        case 5:
+          result = pow(a, b).toDouble();
+          expression = "$a ^ $b = $result";
+          break;
+        default:
+          expression = "Invalid choice";
+      }
 
-    // Max and Min
-    if (maxNum == null || input > maxNum) {
-      maxNum = input;
-    }
-    if (minNum == null || input < minNum) {
-      minNum = input;
-    }
-
-    // Even/Odd
-    if (input % 2 == 0) {
-      evenCount++;
+      print("${line++} Result : $expression");
+      print("${line++}\n");
+      stdout.write("${line++} Press Enter to continue ...");
+      stdin.readLineSync(); 
+      print("");
+    } else if (choice == 6) {
+      print("Exiting program...");
     } else {
-      oddCount++;
+      print("Invalid choice. Try again.\n");
     }
   }
-
-  int count = numbers.length;
-  double average = count > 0 ? sum / count : 0;
-
-  print("\nAnalysis Results:");
-  print("Count       : $count numbers");
-  print("Sum         : $sum");
-  print("Average     : ${average.toStringAsFixed(1)}");
-  print("Maximum     : $maxNum");
-  print("Minimum     : $minNum");
-  print("Even numbers: $evenCount");
-  print("Odd numbers : $oddCount");
 }
