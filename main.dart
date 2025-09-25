@@ -1,71 +1,46 @@
 import 'dart:io';
-import 'dart:math';
 
 void main() {
-  int choice = 0;
-  int line = 1;
+  
+  print("Enter range ( start end ) : ");
+  String? line = stdin.readLineSync(); 
+  if (line == null || line.isEmpty) {
+    print("No input provided.");
+    return;
+  }
 
-  while (choice != 6) {
+  List<String> input = line.split(" ");
+  int start = int.parse(input[0]);
+  int end = int.parse(input[1]);
+
+  List<int> primes = [];
+
+ 
+  for (int num = start; num <= end; num++) {
+    if (num < 2) continue;
+    bool isPrime = true;
+
     
-    print("${line++} === Calculator Menu ===");
-    print("${line++} 1. Addition 2. Subtraction");
-    print("${line++} 3. Multiplication 4. Division");
-    print("${line++} 5. Power 6. Exit");
-
-    stdout.write("${line++} Choose option : ");
-    choice = int.tryParse(stdin.readLineSync() ?? '') ?? -1;
-
-    if (choice >= 1 && choice <= 5) {
-      stdout.write("${line++} Enter two numbers : ");
-      List<String> inputs = (stdin.readLineSync() ?? "").split(" ");
-      if (inputs.length < 2) {
-        print("Invalid input. Please enter two numbers.");
-        continue;
+    for (int i = 2; i * i <= num; i++) {
+      if (num % i == 0) {
+        isPrime = false;
+        break;
       }
-      double a = double.tryParse(inputs[0]) ?? 0;
-      double b = double.tryParse(inputs[1]) ?? 0;
-
-      double result;
-      String expression;
-
-      switch (choice) {
-        case 1:
-          result = a + b;
-          expression = "$a + $b = $result";
-          break;
-        case 2:
-          result = a - b;
-          expression = "$a - $b = $result";
-          break;
-        case 3:
-          result = a * b;
-          expression = "$a * $b = $result";
-          break;
-        case 4:
-          if (b == 0) {
-            expression = "Error: Division by zero!";
-          } else {
-            result = a / b;
-            expression = "$a / $b = $result";
-          }
-          break;
-        case 5:
-          result = pow(a, b).toDouble();
-          expression = "$a ^ $b = $result";
-          break;
-        default:
-          expression = "Invalid choice";
-      }
-
-      print("${line++} Result : $expression");
-      print("${line++}\n");
-      stdout.write("${line++} Press Enter to continue ...");
-      stdin.readLineSync(); 
-      print("");
-    } else if (choice == 6) {
-      print("Exiting program...");
-    } else {
-      print("Invalid choice. Try again.\n");
     }
+
+    if (isPrime) {
+      primes.add(num);
+    }
+  }
+
+
+  print("\nPrime numbers between $start and $end:");
+  print(primes.join(", "));
+
+  print("Total prime numbers found : ${primes.length}");
+  if (primes.isNotEmpty) {
+    print("Largest prime in range : ${primes.last}");
+  } else {
+    print("No prime numbers found in the given range.");
   }
 }
