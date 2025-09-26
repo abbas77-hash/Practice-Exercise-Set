@@ -1,46 +1,88 @@
 import 'dart:io';
+import 'dart:math';
 
 void main() {
-  
-  print("Enter range ( start end ) : ");
-  String? line = stdin.readLineSync(); 
-  if (line == null || line.isEmpty) {
-    print("No input provided.");
-    return;
-  }
+  final Random rng = Random();
+  print('=== Number Guessing Game ===');
 
-  List<String> input = line.split(" ");
-  int start = int.parse(input[0]);
-  int end = int.parse(input[1]);
+  bool playAgain = true;
+  do {
+    final int target = rng.nextInt(100) + 1; 
+    int attempts = 0;
 
-  List<int> primes = [];
+    print("\nI'm thinking of a number between 1 - 100");
+    while (true) {
+      stdout.write('Guess: ');
+      String? line = stdin.readLineSync();
 
- 
-  for (int num = start; num <= end; num++) {
-    if (num < 2) continue;
-    bool isPrime = true;
+      if (line == null) {
+        print('\nNo input detected. Exiting game.');
+        return;
+      }
 
-    
-    for (int i = 2; i * i <= num; i++) {
-      if (num % i == 0) {
-        isPrime = false;
-        break;
+      line = line.trim();
+      if (line.isEmpty) {
+        print('Please enter a number.');
+        continue; 
+      }
+
+      int? guess = int.tryParse(line);
+
+      if (guess == null) {
+        print('Invalid input. Enter an integer between 1 and 100.');
+        continue;
+      }
+
+      if (guess < 1 || guess > 100) {
+        print('Out of range. Please guess a number between 1 and 100.');
+        continue;
+      }
+
+      attempts++; 
+
+      if (guess > target) {
+        print('Too high! Try again.');
+      } else if (guess < target) {
+        print('Too low! Try again.');
+      } else {
+        print('Correct! You got it in $attempts ${attempts == 1 ? "attempt" : "attempts"}.');
+
+        stdout.write('Well done');
+        for (int i = 0; i < 3; i++) {
+          stdout.write('.'); 
+          sleep(Duration(milliseconds: 200)); 
+        }
+        print('\n');
+        break; 
       }
     }
+    while (true) {
+      stdout.write('Play again? (y/n): ');
+      String? resp = stdin.readLineSync();
+      if (resp == null) {
+        playAgain = false;
+        break;
+      }
+      resp = resp.trim().toLowerCase();
+      if (resp.isEmpty) {
+        print('Please enter y or n.');
+        continue;
+      }
 
-    if (isPrime) {
-      primes.add(num);
+      switch (resp[0]) {
+        case 'y':
+          playAgain = true;
+          break;
+        case 'n':
+          playAgain = false;
+          break;
+        default:
+          print('Please enter y (yes) or n (no).');
+          continue; 
+      }
+      break;
     }
-  }
+  } while (playAgain);
 
-
-  print("\nPrime numbers between $start and $end:");
-  print(primes.join(", "));
-
-  print("Total prime numbers found : ${primes.length}");
-  if (primes.isNotEmpty) {
-    print("Largest prime in range : ${primes.last}");
-  } else {
-    print("No prime numbers found in the given range.");
-  }
+  print('Thanks for playing!');
 }
