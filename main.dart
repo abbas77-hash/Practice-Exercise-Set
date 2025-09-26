@@ -1,88 +1,58 @@
 import 'dart:io';
-import 'dart:math';
 
 void main() {
-  final Random rng = Random();
-  print('=== Number Guessing Game ===');
+  print("=== Text Analyzer ===");
+  stdout.write("Enter text: ");
+  String input = stdin.readLineSync() ?? "";
 
-  bool playAgain = true;
-  do {
-    final int target = rng.nextInt(100) + 1; 
-    int attempts = 0;
+  int charCount = input.length;
 
-    print("\nI'm thinking of a number between 1 - 100");
-    while (true) {
-      stdout.write('Guess: ');
-      String? line = stdin.readLineSync();
+  List<String> words = input
+      .toLowerCase()
+      .split(RegExp(r'\s+'))
+      .where((word) => word.isNotEmpty)
+      .toList();
+  int wordCount = words.length;
 
-      if (line == null) {
-        print('\nNo input detected. Exiting game.');
-        return;
-      }
+  int sentenceCount = RegExp(r'[.!?]').allMatches(input).length;
+  if (sentenceCount == 0 && input.isNotEmpty) {
+    sentenceCount = 1;
+  }
 
-      line = line.trim();
-      if (line.isEmpty) {
-        print('Please enter a number.');
-        continue; 
-      }
-
-      int? guess = int.tryParse(line);
-
-      if (guess == null) {
-        print('Invalid input. Enter an integer between 1 and 100.');
-        continue;
-      }
-
-      if (guess < 1 || guess > 100) {
-        print('Out of range. Please guess a number between 1 and 100.');
-        continue;
-      }
-
-      attempts++; 
-
-      if (guess > target) {
-        print('Too high! Try again.');
-      } else if (guess < target) {
-        print('Too low! Try again.');
-      } else {
-        print('Correct! You got it in $attempts ${attempts == 1 ? "attempt" : "attempts"}.');
-
-        stdout.write('Well done');
-        for (int i = 0; i < 3; i++) {
-          stdout.write('.'); 
-          sleep(Duration(milliseconds: 200)); 
-        }
-        print('\n');
-        break; 
-      }
+  Map<String, int> wordFreq = {};
+  for (var word in words) {
+    word = word.replaceAll(RegExp(r'[^\w]'), '');
+    if (word.isNotEmpty) {
+      wordFreq[word] = (wordFreq[word] ?? 0) + 1;
     }
-    while (true) {
-      stdout.write('Play again? (y/n): ');
-      String? resp = stdin.readLineSync();
-      if (resp == null) {
-        playAgain = false;
-        break;
-      }
-      resp = resp.trim().toLowerCase();
-      if (resp.isEmpty) {
-        print('Please enter y or n.');
-        continue;
-      }
+  }
 
-      switch (resp[0]) {
-        case 'y':
-          playAgain = true;
-          break;
-        case 'n':
-          playAgain = false;
-          break;
-        default:
-          print('Please enter y (yes) or n (no).');
-          continue; 
-      }
-      break;
+  String mostFreqWord = "";
+  int maxFreq = 0;
+  wordFreq.forEach((word, count) {
+    if (count > maxFreq) {
+      mostFreqWord = word;
+      maxFreq = count;
     }
-  } while (playAgain);
+  });
 
-  print('Thanks for playing!');
+  int vowels = 0, consonants = 0;
+  for (var ch in input.toLowerCase().runes) {
+    String char = String.fromCharCode(ch);
+    if (RegExp(r'[aeiou]').hasMatch(char)) {
+      vowels++;
+    } else if (RegExp(r'[a-z]').hasMatch(char)) {
+      consonants++;
+    }
+  }
+
+  int uniqueWords = wordFreq.keys.length;
+
+  print("\nAnalysis Results:");
+  print("Characters: $charCount (including spaces)");
+  print("Words: $wordCount");
+  print("Sentences: $sentenceCount");
+  print('Most frequent word: "$mostFreqWord" (appears $maxFreq times)');
+  print("Vowels: $vowels, Consonants: $consonants");
+  print("Unique words: $uniqueWords");
 }
